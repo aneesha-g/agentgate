@@ -1,12 +1,19 @@
 import json
 from datetime import datetime, timezone
 
-with open("policy.json") as file:
-    POLICY = json.load(file)
+try:
+    with open("policy.json") as file:
+        POLICY = json.load(file)
+except FileNotFoundError:
+    raise SystemExit("Cannot start: policy.json is missing.")
+except json.JSONDecodeError as error:
+    raise SystemExit(f"Cannot start: policy.json is broken ({error}).")
 
 def check(agent, action):
-    agent_rules = POLICY.get(agent, {})
-    return agent_rules.get(action, "deny")
+    decision = POLICY.get(agent, {}).get(action, "deny")
+    if decision not in ("allow", "ask", "deny"):
+        return "deny"
+    return decision
 
 def record(agent, action, decision):
     entry = {

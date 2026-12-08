@@ -1,1 +1,5 @@
 decisions.jsonl
+.venv/
+__pycache__/
+keys.json
+decisions.db

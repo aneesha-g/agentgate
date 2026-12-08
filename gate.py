@@ -1,4 +1,5 @@
 import json
+import sqlite3
 from datetime import datetime, timezone
 
 try:
@@ -16,23 +17,22 @@ def check(agent, action):
     return decision
 
 def record(agent, action, decision):
-    entry = {
-        "time": datetime.now(timezone.utc).isoformat(),
-        "agent": agent,
-        "action": action,
-        "decision": decision,
-    }
-    with open("decisions.jsonl", "a") as log:
-        log.write(json.dumps(entry) + "\n")
+    time = datetime.now(timezone.utc).isoformat()
+    db = sqlite3.connect("decisions.db")
+    with db:
+        db.execute("CREATE TABLE IF NOT EXISTS decisions (time, agent, action, decision)")
+        db.execute("INSERT INTO decisions VALUES (?, ?, ?, ?)", (time, agent, action, decision))
+    db.close()
 
-while True:
-    parts = input("agent action (or quit): ").split()
-    if parts == ["quit"]:
-        break
-    if len(parts) != 2:
-        print("Example: support-bot read_order")
-        continue
-    agent, action = parts
-    decision = check(agent, action)
-    record(agent, action, decision)
-    print("Decision:", decision)
+if __name__ == "__main__":
+    while True:
+        parts = input("agent action (or quit): ").split()
+        if parts == ["quit"]:
+            break
+        if len(parts) != 2:
+            print("Example: support-bot read_order")
+            continue
+        agent, action = parts
+        decision = check(agent, action)
+        record(agent, action, decision)
+        print("Decision:", decision)

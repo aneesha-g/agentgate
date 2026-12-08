@@ -1,1 +1,3 @@
 decisions.jsonl
+.venv/
+__pycache__/

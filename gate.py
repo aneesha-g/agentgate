@@ -25,14 +25,15 @@ def record(agent, action, decision):
     with open("decisions.jsonl", "a") as log:
         log.write(json.dumps(entry) + "\n")
 
-while True:
-    parts = input("agent action (or quit): ").split()
-    if parts == ["quit"]:
-        break
-    if len(parts) != 2:
-        print("Example: support-bot read_order")
-        continue
-    agent, action = parts
-    decision = check(agent, action)
-    record(agent, action, decision)
-    print("Decision:", decision)
+if __name__ == "__main__":
+    while True:
+        parts = input("agent action (or quit): ").split()
+        if parts == ["quit"]:
+            break
+        if len(parts) != 2:
+            print("Example: support-bot read_order")
+            continue
+        agent, action = parts
+        decision = check(agent, action)
+        record(agent, action, decision)
+        print("Decision:", decision)

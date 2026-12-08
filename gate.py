@@ -1,14 +1,31 @@
-rules = {
-    "read_order": "allow",
-    "send_email": "ask a human",
-    "export_customers": "deny",
-}
+import json
+from datetime import datetime, timezone
 
-def check(action):
-    return rules.get(action, "deny")
+with open("policy.json") as file:
+    POLICY = json.load(file)
+
+def check(agent, action):
+    agent_rules = POLICY.get(agent, {})
+    return agent_rules.get(action, "deny")
+
+def record(agent, action, decision):
+    entry = {
+        "time": datetime.now(timezone.utc).isoformat(),
+        "agent": agent,
+        "action": action,
+        "decision": decision,
+    }
+    with open("decisions.jsonl", "a") as log:
+        log.write(json.dumps(entry) + "\n")
 
 while True:
-    action = input("What does the agent want to do? ")
-    if action == "quit":
+    parts = input("agent action (or quit): ").split()
+    if parts == ["quit"]:
         break
-    print("Decision:", check(action))
+    if len(parts) != 2:
+        print("Example: support-bot read_order")
+        continue
+    agent, action = parts
+    decision = check(agent, action)
+    record(agent, action, decision)
+    print("Decision:", decision)

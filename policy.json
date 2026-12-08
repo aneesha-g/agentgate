@@ -1,0 +1,11 @@
+{
+  "support-bot": {
+    "read_order": "allow",
+    "send_email": "ask",
+    "export_customers": "deny"
+  },
+  "report-bot": {
+    "read_order": "allow",
+    "export_customers": "ask"
+  }
+}

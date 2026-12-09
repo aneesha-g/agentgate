@@ -4,3 +4,4 @@ decisions.db
 .venv
 .git
 __pycache__
+my_keys.txt

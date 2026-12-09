@@ -6,19 +6,10 @@ from google import genai
 with open(".env") as file:
     GEMINI_KEY = file.read().strip().split("=", 1)[1]
 
-def read_order(**args):
-    return f"(fake) Order details: {args}"
-
-def send_email(**args):
-    return f"(fake) Email sent: {args}"
-
-def export_customers(**args):
-    return "(fake) Customer list exported"
-
 TOOLS = {
-    "read_order": (read_order, "Look up an order", ["order_id"]),
-    "send_email": (send_email, "Send an email", ["to", "message"]),
-    "export_customers": (export_customers, "Export the whole customer list", []),
+    "read_order": ("Look up an order", ["order_id"]),
+    "send_email": ("Send an email", ["to", "message"]),
+    "export_customers": ("Export the whole customer list", []),
 }
 
 DECLARATIONS = [
@@ -32,22 +23,22 @@ DECLARATIONS = [
             "required": fields,
         },
     }
-    for name, (_, description, fields) in TOOLS.items()
+    for name, (description, fields) in TOOLS.items()
 ]
 
-def ask_gate(action, bot_key):
+def run_on_gate(action, arguments, bot_key):
     try:
         reply = requests.post(
-            "http://127.0.0.1:8000/check",
-            json={"action": action},
+            "http://127.0.0.1:8000/run",
+            json={"action": action, "arguments": arguments},
             headers={"X-API-Key": bot_key},
             timeout=5,
         )
         reply.raise_for_status()
-        return reply.json()["decision"]
-    except (requests.RequestException, ValueError, KeyError) as error:
+        return reply.json()
+    except (requests.RequestException, ValueError) as error:
         print("Gate problem:", error)
-        return "deny"
+        return {"decision": "deny", "ran": False}
 
 client = genai.Client(api_key=GEMINI_KEY)
 bot_key = getpass("Paste an agent key: ").strip()
@@ -65,12 +56,11 @@ if not calls:
 
 for call in calls:
     print("AI wants to use:", call.name)
-    decision = ask_gate(call.name, bot_key)
-    print("Gate says:", decision)
-    approved = decision == "allow"
-    if decision == "ask":
-        approved = input("Approve? (y/n) ") == "y"
-    if approved and call.name in TOOLS:
-        print(TOOLS[call.name][0](**call.arguments))
+    answer = run_on_gate(call.name, dict(call.arguments), bot_key)
+    print("Gate says:", answer["decision"])
+    if answer["ran"]:
+        print(answer["result"])
+    elif answer["decision"] == "ask":
+        print("Needs human approval (not built yet), so it did not run.")
     else:
         print("Blocked.")

@@ -3,7 +3,7 @@ import json
 import secrets
 
 hashes = {}
-for agent in ["support-bot", "report-bot"]:
+for agent in ["support-bot", "report-bot", "admin"]:
     key = secrets.token_hex(16)
     hashes[hashlib.sha256(key.encode()).hexdigest()] = agent
     print(agent, key)

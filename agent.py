@@ -50,7 +50,7 @@ def ask_gate(action, bot_key):
         return "deny"
 
 client = genai.Client(api_key=GEMINI_KEY)
-bot_key = getpass("Paste the support-bot key: ").strip()
+bot_key = getpass("Paste an agent key: ").strip()
 request = input("What do you want? ")
 
 interaction = client.interactions.create(

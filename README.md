@@ -10,6 +10,14 @@ A small policy gateway for AI agent tool calls. An agent asks before it acts, an
 - Every decision recorded in SQLite
 - Refuses to start if the policy file is missing or invalid JSON
 
+- A Gemini agent that asks the gate before running its (fake) tools
+
+## Known limitations
+
+- The agent enforces the decision itself, so a modified agent could skip the gate
+- Human approvals are not recorded
+- The agent also needs a Gemini API key in a `.env` file: `GEMINI_API_KEY=your_key`
+
 ## Run it
 
 ```
@@ -31,4 +39,4 @@ curl -X POST http://127.0.0.1:8000/check \
 
 ## Planned
 
-Real AI agents, automated tests and attack cases, a dashboard, Docker and monitoring.
+Automated tests and attack cases, a dashboard, Docker and monitoring.

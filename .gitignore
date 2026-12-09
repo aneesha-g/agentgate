@@ -3,3 +3,4 @@ decisions.jsonl
 __pycache__/
 keys.json
 decisions.db
+.env

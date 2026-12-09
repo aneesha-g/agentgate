@@ -1,0 +1,6 @@
+.env
+keys.json
+decisions.db
+.venv
+.git
+__pycache__

@@ -4,3 +4,4 @@ __pycache__/
 keys.json
 decisions.db
 .env
+my_keys.txt

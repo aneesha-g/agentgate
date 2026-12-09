@@ -41,3 +41,19 @@ curl -X POST http://127.0.0.1:8000/check \
 ## Planned
 
 A dashboard, Docker and monitoring.
+
+## Running in Docker
+
+Build and run (keys and the decision log stay outside the image):
+
+    docker build -t agentgate .
+    docker run --rm -p 8000:8000 \
+      -v "$PWD/keys.json:/app/keys.json:ro" \
+      -v "$PWD/decisions.db:/app/decisions.db" agentgate
+
+The container runs as a non-root user and has a Docker health check.
+
+## Health and metrics
+
+- `GET /health` returns `{"status": "ok"}` and needs no key.
+- `GET /metrics` exposes Prometheus counters, such as `agentgate_decisions_total{decision="deny"}`. It shows counts only, no secrets, but it is open to anyone who can reach the server. In production it would sit behind a private network or a proxy.

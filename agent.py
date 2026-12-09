@@ -1,3 +1,4 @@
+import os
 from getpass import getpass
 
 import requests
@@ -41,7 +42,7 @@ def run_on_gate(action, arguments, bot_key):
         return {"decision": "deny", "ran": False}
 
 client = genai.Client(api_key=GEMINI_KEY)
-bot_key = getpass("Paste an agent key: ").strip()
+bot_key = os.environ.get("AGENT_KEY") or getpass("Paste an agent key: ").strip()
 request = input("What do you want? ")
 
 interaction = client.interactions.create(

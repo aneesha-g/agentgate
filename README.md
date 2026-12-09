@@ -1,5 +1,7 @@
 # AgentGate
 
+[![tests](https://github.com/aneesha-g/agentgate/actions/workflows/tests.yml/badge.svg)](https://github.com/aneesha-g/agentgate/actions)
+
 A small policy gateway for AI agent tool calls. An agent asks before it acts, and the gate answers allow, ask or deny.
 
 ## What works so far
@@ -11,7 +13,7 @@ A small policy gateway for AI agent tool calls. An agent asks before it acts, an
 - Refuses to start if the policy file is missing or invalid JSON
 
 - A Gemini agent that can only ask: the gate runs the (fake) tools, and only when the policy allows
-- 26 automated tests, including attack cases, run on every push by GitHub Actions
+- 33 automated tests, including attack cases, run on every push by GitHub Actions
 
 ## Known limitations
 
@@ -40,7 +42,7 @@ curl -X POST http://127.0.0.1:8000/check \
 
 ## Planned
 
-A dashboard, Docker and monitoring.
+An approval flow for `ask` decisions, and a test that tries real prompt injection on the AI.
 
 ## Running in Docker
 
